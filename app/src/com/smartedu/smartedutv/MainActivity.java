@@ -52,6 +52,7 @@ public class MainActivity extends Activity {
     private Button btnLogin;
     private Button btnPick;
     private Button btnRefresh;
+    private Button btnUpdate;
     private ProgressBar progress;
     private ListView lessonList;
 
@@ -80,6 +81,7 @@ public class MainActivity extends Activity {
         btnLogin = findViewById(R.id.btn_login);
         btnPick = findViewById(R.id.btn_pick);
         btnRefresh = findViewById(R.id.btn_refresh);
+        btnUpdate = findViewById(R.id.btn_update);
         progress = findViewById(R.id.progress);
         lessonList = findViewById(R.id.list_lessons);
 
@@ -92,11 +94,13 @@ public class MainActivity extends Activity {
         btnRefresh.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { loadAll(true); }
         });
+        btnUpdate.setOnClickListener(v -> UpdateManager.checkNow(MainActivity.this));
         lessonList.setOnItemClickListener((parent, view, position, id) ->
                 onDirectoryItemClicked(position));
 
         updateLoginUi();
         loadAll(false);
+        UpdateManager.checkOnStart(getApplicationContext());
     }
 
     @Override

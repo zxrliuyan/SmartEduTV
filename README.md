@@ -2,11 +2,12 @@
 
 面向 **小米电视 3S（MiTV3S / pulpfiction / Android 6.0.1 / API 23 / armeabi-v7a）** 的第三方 Android TV 客户端。它复用了 `basic.smartedu.cn` 网页版使用的公开课程接口和登录态，在旧电视上实现：
 
-当前构建：**v1.2.0**，应用 ID 为 **`com.smartedu.smartedutv`**。
+当前构建：**v1.3.0**，应用 ID 为 **`com.smartedu.smartedutv`**。
 
 - **扫码登录**：使用国家平台的官方登录页，手机上的“智慧中小学/智慧教育”扫码并确认；
 - **浏览课程**：按“学段 → 年级 → 学科 → 版本 → 册次 → 新旧教材”选择教材；课程按官方教材目录树显示为**一级目录 → 二级课程**，可按 OK 键展开/折叠一级目录；
 - **原生播放**：直接与网页版相同的媒体接口通信，取得签名播放列表和 AES-128 密钥，在电视的 `VideoView` 中播放，不再依赖老旧的系统 WebView 渲染现代网页。
+- **自动更新**：启动时后台检查 GitHub Releases，发现新版本自动下载并校验，随后打开系统安装界面；安装成功后自动启动新版本。主页的“检查更新”按钮可手动触发检查。
 - **电视端细节**：播放页顶部课程标题和底部遥控提示显示 5 秒后自动隐藏；应用图标使用国家平台官网的 favicon / 云书本标识（由官方 logo 高清母版生成各密度启动图标）。
 
 ## 已在电视上验证
@@ -32,6 +33,14 @@
 
 登录成功后顶部不再显示“已登录”文字，只保留“退出登录”按钮。退出登录会清除 WebView 保存的所有 Cookie。
 
+## 自动更新
+
+- App 启动时在后台检查 GitHub 最新 Release，24 小时内最多自动检查一次；主页的“检查更新”按钮可立即检查。
+- 有新版本时自动下载 `SmartEduTV.apk`，校验文件大小、SHA-256、包名和版本号后交给 Android 系统安装器。
+- 安装成功后自动启动新版本；如果取消或安装失败，继续使用当前版本。
+- Android 系统会要求确认安装（未知来源应用首次安装可能还需要在系统设置中授权），这一步无法由 App 绕过。
+- 检查、下载、校验、安装任一环节失败都会静默记录或提示，不会阻塞界面、课程加载和播放。
+
 ## 构建
 
 需要 Windows、JDK 17、Android SDK（platform `android-33`，build-tools `34.0.0`）。不需要 Gradle。
@@ -54,6 +63,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 `
 | `MediaGateway.java` | SSO → UC Token、`X-ND-AUTH` 签名、资源详情、HLS 密钥交换 |
 | `HlsProxyServer.java` | 仅绑定 `127.0.0.1` 的 HLS 桥：带签名请求上游、解密 AES-128 TS、输出本地明文流 |
 | `PlayerActivity.java` | `VideoView` 原生播放及相关遥控器按键 |
+| `UpdateManager.java` | GitHub Release 检查、APK 下载与校验、调用系统安装器 |
+| `UpdateInstallReceiver.java` | 接收安装结果，安装成功后自动启动应用 |
 
 接口说明见 [docs/API.md](docs/API.md)。
 
@@ -63,6 +74,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 `
 - 登录 Cookie 保存在 App 自己的 WebView 数据目录；播放时用它向 SSO 换取短期 Token。
 - 生成的 m3u8/X-ND-AUTH 及临时解密分片只在本机内存中；本地代理只监听 `127.0.0.1`，`onDestroy` 时关闭。
 - 课程浏览内容会缓存到 App 私有目录（`getFilesDir()`），点“刷新数据”会重新下载教材索引。
+- 更新包来自本仓库 GitHub Releases，下载后校验文件大小、SHA-256、包名和 versionCode；校验不通过不会交给系统安装器。
 - 本项目是个人学习用途的非官方客户端，资源版权归原平台各权利人所有。
 
 ## 已知限制
@@ -72,6 +84,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 `
 - 首次加载需下载约 3,270 条教材索引，耗时取决于家庭网络，之后使用本地缓存。
 - 电视遥控器没有触摸；筛选弹窗使用系统 AlertDialog，可用方向键与 OK 键操作。
 - 图标源文件：`app/res/raw/favicon_official.ico`（官网 favicon）与 `app/res/raw/logo-new-default.png`（官网 logo）；`mipmap-*/ic_launcher.png` 为生成的启动图标。
+- 自动更新使用 Android 系统安装器，安装确认界面无法跳过；Android 8+ 首次使用可能需要在系统设置中允许本应用安装未知应用。
 
 ## 开源许可
 
