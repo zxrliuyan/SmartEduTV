@@ -1,0 +1,11 @@
+build/
+research/
+*.png
+!app/res/**/*.png
+*.log
+
+# 本地构建产物与调试签名
+keystore/
+*.apk
+*.idsig
+*-source.zip

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">智慧中小学TV</string>
+    <string name="login_activity_name">扫码登录</string>
+    <string name="player_activity_name">课程播放</string>
+</resources>
